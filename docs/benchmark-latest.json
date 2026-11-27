@@ -1,0 +1,22 @@
+{
+  "measured_at": "2026-11-27 00:00:29 EST",
+  "machine": "Linux x86_64, Python 3.13.5",
+  "config": {
+    "answer_engine": "extractive (deterministic, no LLM)",
+    "embeddings": "hashing-512",
+    "vector_store": "qdrant-server",
+    "top_k": 6
+  },
+  "requests": 200,
+  "errors": 0,
+  "http_latency_ms": {
+    "p50": 18.66,
+    "p95": 24.35,
+    "max": 64.17,
+    "mean": 19.63
+  },
+  "server_pipeline_latency_ms": {
+    "p50": 10.38,
+    "p95": 13.59
+  }
+}

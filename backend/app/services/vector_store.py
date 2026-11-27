@@ -50,11 +50,9 @@ class VectorStore:
         def _ensure():
             if not self.client.collection_exists(self.collection):
                 self.client.create_collection(self.collection, vectors_config=qm.VectorParams(size=self.dim, distance=qm.Distance.COSINE))
-                for field, schema in (("role_ids", qm.PayloadSchemaType.INTEGER), ("is_current", qm.PayloadSchemaType.BOOL)):
-                    try:
+                if self.backend == "qdrant-server":  # embedded mode has no payload indexes
+                    for field, schema in (("role_ids", qm.PayloadSchemaType.INTEGER), ("is_current", qm.PayloadSchemaType.BOOL)):
                         self.client.create_payload_index(self.collection, field, field_schema=schema)
-                    except Exception:  # embedded mode ignores payload indexes
-                        pass
         self._call(_ensure)
 
     def recreate(self) -> None:

@@ -209,3 +209,17 @@ def test_admin_evaluation_and_reindex(client):
     assert latest["id"] == m["run_id"] and latest["metrics"]["sample_size"] == 40
     assert client.post("/api/admin/reindex", headers=ADMIN).json()["indexed_chunks"] > 30
     assert client.post("/api/admin/evaluations", headers=HR).status_code == 403
+
+
+def test_startup_rebuilds_empty_vector_index(seeded):
+    from fastapi.testclient import TestClient
+
+    from app import deps
+    from app.main import create_app
+
+    deps.vector_store().recreate()
+    assert deps.vector_store().count() == 0
+    with TestClient(create_app()) as c:
+        assert deps.vector_store().count() > 30
+        m = c.post("/api/chat", json={"message": "How many vacation days per year?"}, headers=EMP).json()["message"]
+        assert m["retrieval_mode"] == "hybrid" and "20 days" in m["content"]

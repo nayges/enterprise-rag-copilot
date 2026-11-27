@@ -23,7 +23,32 @@ async def lifespan(app: FastAPI):
         from .migrate import upgrade
 
         upgrade(get_settings().database_url)
+    _sync_vector_index()
     yield
+
+
+def _sync_vector_index() -> None:
+    """Rebuild the vector index at startup when it is empty but PostgreSQL has chunks
+    (e.g. embedded in-memory Qdrant, or a wiped Qdrant volume). PostgreSQL is the source of truth."""
+    from sqlalchemy import func, select
+
+    from . import deps
+    from .db import get_session
+    from .models import Chunk
+    from .services.ingest import reindex_all
+
+    session = next(get_session())
+    try:
+        store = deps.vector_store()
+        store.ensure_collection()
+        chunks = session.scalar(select(func.count(Chunk.id))) or 0
+        if chunks and store.count() == 0:
+            n = reindex_all(session, store, deps.embedder())
+            log.info("vector index rebuilt at startup", extra={"chunks": n})
+    except Exception as exc:  # never block startup; retrieval falls back to lexical-only
+        log.warning("vector index check failed", extra={"exc_type": type(exc).__name__})
+    finally:
+        session.close()
 
 
 def create_app() -> FastAPI:
