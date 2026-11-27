@@ -176,8 +176,8 @@ Everything in `sample-data/` was written for this project: 12 document versions 
 
 | Suite | Command | Result (2026-11-27, this machine) |
 |---|---|---|
-| Backend unit + API integration + security + migration (embedded Qdrant) | `python -m pytest` | 80 passed |
-| Same suite against a Qdrant 1.13.6 server | `TEST_QDRANT_URL=http://127.0.0.1:8333 python -m pytest --cov=backend/app` | 80 passed, 95% line coverage |
+| Backend unit + API integration + security + migration (embedded Qdrant) | `python -m pytest` | 81 passed |
+| Same suite against a Qdrant 1.13.6 server | `TEST_QDRANT_URL=http://127.0.0.1:8333 python -m pytest --cov=backend/app` | 81 passed, 95% line coverage |
 | End-to-end (Playwright, Chromium) | `cd tests/e2e && npm ci && npx playwright test copilot.spec.ts` | 8 passed |
 | Frontend lint + type-check + build | `cd frontend && npm run lint && npm run build` | clean |
 
