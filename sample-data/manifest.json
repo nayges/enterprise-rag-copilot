@@ -1,0 +1,31 @@
+{
+  "_note": "Synthetic data only. Lakeshore Analytics Inc., its people and its policies are fictional.",
+  "roles": [
+    {"name": "employee", "description": "All staff", "is_admin": false},
+    {"name": "hr", "description": "People team", "is_admin": false},
+    {"name": "finance", "description": "Finance team", "is_admin": false},
+    {"name": "engineering", "description": "Engineering team", "is_admin": false},
+    {"name": "admin", "description": "Knowledge-base administrator (manages documents; reads only what ACLs grant)", "is_admin": true}
+  ],
+  "users": [
+    {"email": "alex.employee@lakeshore.example", "display_name": "Alex Rivera (Employee)", "role": "employee"},
+    {"email": "priya.hr@lakeshore.example", "display_name": "Priya Shah (HR)", "role": "hr"},
+    {"email": "sam.finance@lakeshore.example", "display_name": "Sam Okafor (Finance)", "role": "finance"},
+    {"email": "jordan.eng@lakeshore.example", "display_name": "Jordan Lee (Engineering)", "role": "engineering"},
+    {"email": "kim.admin@lakeshore.example", "display_name": "Kim Novak (KB Admin)", "role": "admin"}
+  ],
+  "documents": [
+    {"file": "employee-handbook-v1.md", "title": "Employee Handbook", "family_key": "employee-handbook", "effective_date": "2025-01-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "employee-handbook-v2.md", "title": "Employee Handbook", "family_key": "employee-handbook", "effective_date": "2026-01-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "expense-policy-v1.md", "title": "Expense Reimbursement Policy", "family_key": "expense-policy", "effective_date": "2025-01-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "expense-policy-v2.md", "title": "Expense Reimbursement Policy", "family_key": "expense-policy", "effective_date": "2026-03-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "it-security-policy.md", "title": "Information Security Policy", "family_key": "it-security-policy", "effective_date": "2025-06-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "travel-policy.md", "title": "Business Travel Policy", "family_key": "travel-policy", "effective_date": "2025-09-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "parental-leave-policy.md", "title": "Parental Leave Policy", "family_key": "parental-leave-policy", "effective_date": "2025-04-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "office-guide.html", "title": "Toronto Office Guide", "family_key": "office-guide", "effective_date": "2025-02-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "vendor-onboarding-faq.md", "title": "Vendor Onboarding FAQ", "family_key": "vendor-onboarding-faq", "effective_date": "2025-07-01", "classification": "internal", "roles": ["employee", "hr", "finance", "engineering", "admin"]},
+    {"file": "compensation-bands-2026.md", "title": "Compensation Bands 2026", "family_key": "compensation-bands", "effective_date": "2026-01-15", "classification": "restricted", "roles": ["hr"]},
+    {"file": "quarter-close-procedure.md", "title": "Finance Quarter-Close Procedure", "family_key": "quarter-close-procedure", "effective_date": "2025-10-01", "classification": "confidential", "roles": ["finance"]},
+    {"file": "oncall-runbook.md", "title": "Engineering On-call Runbook", "family_key": "oncall-runbook", "effective_date": "2025-05-01", "classification": "confidential", "roles": ["engineering"]}
+  ]
+}
