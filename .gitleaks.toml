@@ -1,0 +1,7 @@
+# Extend the default gitleaks rules; allow obvious local/test-only placeholders.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented local-only placeholders and CI-only credentials"
+regexes = ['''rag_local_dev''', '''rag_ci_only''', '''change-me-local-only''']
