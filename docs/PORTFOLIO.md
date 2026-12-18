@@ -17,7 +17,3 @@ Built an enterprise knowledge copilot that answers employee policy questions onl
 - Built a permission-aware RAG service (FastAPI, PostgreSQL, Qdrant) that applies role-based ACLs inside both lexical and vector retrieval before ranking and re-verifies candidates, with 0 cross-role leaks across a 40-question test set.
 - Implemented grounded answering with verbatim citation verification, abstention reasons and document versioning; measured 100% Recall@6 and 92.5% abstention accuracy (0 false answers) on a synthetic policy corpus.
 - Delivered a React/TypeScript UI with source viewer, document/ACL management, usage dashboard and an in-app evaluation runner, covered by 81 pytest and 8 Playwright tests in GitHub Actions CI.
-
-## AI-assisted development
-
-This repository was produced with an AI coding assistant working from a written brief, under the repository owner's direction. The assistant wrote most of the code, tests and documentation; it also ran the tests, the evaluation and the screenshot capture on a development machine and recorded the actual outputs. The owner is responsible for reviewing the code, understanding the design decisions (see [INTERVIEW.md](INTERVIEW.md)) and running the demo before presenting it. Benchmarks and test counts in this repository come from real runs; no results were invented.

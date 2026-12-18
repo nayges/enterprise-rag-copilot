@@ -208,7 +208,7 @@ See [SECURITY.md](SECURITY.md). In short: synthetic data only; secrets only via 
 
 ## Portfolio notes
 
-Repository description, topics, resume bullets and an explanation of AI-assisted development: [docs/PORTFOLIO.md](docs/PORTFOLIO.md). Interview guide: [docs/INTERVIEW.md](docs/INTERVIEW.md). Case study (fictional scenario): [CASE_STUDY.md](CASE_STUDY.md).
+Repository description, topics and resume bullets: [docs/PORTFOLIO.md](docs/PORTFOLIO.md). Interview guide: [docs/INTERVIEW.md](docs/INTERVIEW.md). Case study (fictional scenario): [CASE_STUDY.md](CASE_STUDY.md).
 
 ## License
 

@@ -1,6 +1,6 @@
 # Interview guide
 
-This project was built with substantial help from an AI coding assistant (see [PORTFOLIO.md](PORTFOLIO.md)). The answers below explain the design decisions and trade-offs so they can be discussed honestly; they do not claim that every line was hand-written.
+The answers below explain the design decisions and trade-offs so they can be discussed in an interview.
 
 **Q: Why enforce access control before retrieval instead of filtering the final answer?**
 Filtering afterwards means restricted text has already influenced ranking or, with an LLM, the generated answer. Here the role filter is part of the SQL query and the Qdrant query, so restricted chunks never become candidates. A PostgreSQL re-check after fusion covers stale vector payloads (tested by deliberately corrupting a payload).
