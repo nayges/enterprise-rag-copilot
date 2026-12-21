@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
@@ -9,6 +10,7 @@ from ..config import Settings, get_settings
 from ..db import get_session
 from ..models import Chunk, Citation, Conversation, Document, EvaluationRun, Feedback, Message, Role, User, utcnow
 from ..security import require_admin
+from ..services.eval_report import build_report, report_csv
 from ..services.evaluation import load_questions, run_evaluation
 from ..services.ingest import reindex_all
 from ..services.vector_store import VectorStoreUnavailable
@@ -99,3 +101,27 @@ def reindex(admin: User = Depends(require_admin), session: Session = Depends(get
     except VectorStoreUnavailable as exc:
         raise HTTPException(503, "Vector store unavailable") from exc
     return {"indexed_chunks": n}
+
+
+def _latest_run(session: Session) -> EvaluationRun:
+    run = session.scalar(select(EvaluationRun).order_by(EvaluationRun.id.desc()).limit(1))
+    if run is None:
+        raise HTTPException(404, "No evaluation has been run yet")
+    return run
+
+
+@router.get("/evaluations/report", summary="Benchmark report (JSON) of the latest stored evaluation run")
+def evaluation_report(admin: User = Depends(require_admin), session: Session = Depends(get_session)):
+    run = _latest_run(session)
+    return build_report(run.id, run.created_at, run.engine, run.metrics, run.results)
+
+
+@router.get("/evaluations/report.csv", summary="Per-question results (CSV) of the latest stored evaluation run",
+            response_class=Response)
+def evaluation_report_csv(admin: User = Depends(require_admin), session: Session = Depends(get_session)):
+    run = _latest_run(session)
+    return Response(
+        content=report_csv(run.results),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="evaluation-run-{run.id}.csv"'},
+    )

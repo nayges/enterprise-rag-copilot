@@ -6,6 +6,18 @@ Permission-aware question answering over company documents. Every answer quotes 
 
 ![Cited answer with source viewer](screenshots/02-cited-answer-source-viewer.png)
 
+## Summary
+
+Enterprise RAG Copilot is a retrieval-augmented generation (RAG) chatbot for internal company documents. It combines permission-aware hybrid retrieval (PostgreSQL full-text search + Qdrant vector search), verbatim citations that are verified before display, and explicit abstention when the evidence is too weak. Quality is measured on a labelled 40-question evaluation set (Recall@6, citation correctness, groundedness, abstention accuracy, cross-role leaks, latency), and the latest evaluation run can be exported as a JSON benchmark report or a per-question CSV from the API or the Evaluation page.
+
+| Measured on the 40-question synthetic set (extractive engine, see [BENCHMARKS.md](BENCHMARKS.md)) | Result |
+|---|---|
+| Recall@6 | 100.0% (28/28 answerable questions) |
+| Citation correctness (verified, expected and current document) | 100.0% (25/25 answered) |
+| Abstention accuracy | 92.5% (37/40), 0 false answers on 12 unanswerable questions |
+| Cross-role leaks | 0 |
+| Backend tests / end-to-end tests | 90 pytest passed (95% coverage) / 8 Playwright passed |
+
 ## Problem
 
 Employees ask the same policy questions again and again, and the answers are spread across handbooks, policies and runbooks that change over time and are not all meant for everyone. A naive chatbot over those documents causes three problems:
@@ -38,6 +50,7 @@ Employees ask the same policy questions again and again, and the answers are spr
 - **Feedback** (idempotent per user/message) and **conversation history**.
 - **Admin usage dashboard** (Recharts): questions, abstention rate, latency, satisfaction, verified-citation rate, flagged chunks and questions, per-day and per-role charts, top cited documents.
 - **Evaluation page / API / CLI** computing Recall@k, citation correctness, groundedness, abstention accuracy, expected-fact hit rate, cross-role leaks and latency.
+- **Evaluation & benchmark export**: `GET /api/admin/evaluations/report` returns a JSON benchmark report of the latest stored run (headline metrics with definitions, latency breakdown overall / answered / abstained, per-category results and latency, and a list of failures such as false abstentions, false answers, incorrect citations and leaks); `GET /api/admin/evaluations/report.csv` downloads one row per question. Both are admin-only, and the Evaluation page has matching export buttons.
 - **Failure handling**: if Qdrant is unreachable, retrieval falls back to lexical-only and says so; if the LLM fails after bounded retries, the extractive engine answers and says so; documents are stored even when indexing fails (`index_status: pending`, fix with `scripts/reindex.py`).
 - **Security**: demo users only from loopback, bearer-token auth in production (SHA-256 hashes stored), rate limiting, body-size limit, security headers, idempotency keys for chat, structured JSON logs without question text.
 
@@ -48,7 +61,8 @@ Employees ask the same policy questions again and again, and the answers are spr
 | ![Ask](screenshots/01-ask-empty.png) Ask page with role-specific suggestions | ![Answer](screenshots/02-cited-answer-source-viewer.png) Cited answer, version note, source viewer |
 | ![Abstain](screenshots/03-abstention-cross-role.png) Employee asks an HR-only question → abstains | ![HR](screenshots/04-hr-allowed-answer.png) HR asks the same question → answered |
 | ![Docs](screenshots/05-documents-acl-versions-flags.png) Documents, ACL editor, chunks, injection flags | ![Dashboard](screenshots/06-usage-dashboard.png) Usage dashboard |
-| ![Eval](screenshots/07-evaluation.png) Evaluation run (40 questions) | ![Mobile](screenshots/09-mobile.png) Mobile layout |
+| ![Eval](screenshots/07-evaluation.png) Evaluation run (40 questions) | ![Export](screenshots/10-evaluation-export.png) Evaluation page with benchmark report (JSON) and CSV export |
+| ![Mobile](screenshots/09-mobile.png) Mobile layout | |
 
 ## Architecture
 
@@ -164,6 +178,8 @@ OpenAPI: `http://127.0.0.1:8310/docs` (Swagger) and `/openapi.json`.
 | `POST /api/feedback` | owner | `{message_id, rating: 1/-1, reason?, comment?}`; one rating per user and answer (upsert) |
 | `GET /api/admin/usage` | admin | Dashboard metrics from stored rows |
 | `POST /api/admin/evaluations`, `GET /api/admin/evaluations/latest` | admin | Run / read the evaluation |
+| `GET /api/admin/evaluations/report` | admin | JSON benchmark report of the latest stored run (metrics, latency breakdown, per-category results, failures) |
+| `GET /api/admin/evaluations/report.csv` | admin | Per-question results of the latest stored run as a CSV download |
 | `POST /api/admin/reindex` | admin | Rebuild the vector index |
 
 Errors are JSON `{"detail": …}` (validation errors add `errors[]`); 401 unauthenticated, 403 wrong role, 404 not found *or not permitted*, 409 evaluation users missing, 413 too large, 422 invalid input, 429 rate limited, 503 database or vector store unavailable.
@@ -177,6 +193,7 @@ Everything in `sample-data/` was written for this project: 12 document versions 
 | Suite | Command | Result (2026-11-27, this machine) |
 |---|---|---|
 | Backend unit + API integration + security + migration (embedded Qdrant) | `python -m pytest` | 81 passed |
+| Same suite after the evaluation export feature (2026-12-20) | `python -m pytest --cov=backend/app` | 90 passed, 95% line coverage |
 | Same suite against a Qdrant 1.13.6 server | `TEST_QDRANT_URL=http://127.0.0.1:8333 python -m pytest --cov=backend/app` | 81 passed, 95% line coverage |
 | End-to-end (Playwright, Chromium) | `cd tests/e2e && npm ci && npx playwright test copilot.spec.ts` | 8 passed |
 | Frontend lint + type-check + build | `cd frontend && npm run lint && npm run build` | clean |

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 async function asUser(page: Page, email: string) {
@@ -81,6 +82,23 @@ test('admin usage dashboard and evaluation run show measured values', async ({ p
   await page.getByTestId('run-eval').click()
   await expect(page.getByTestId('eval-metrics')).toContainText('Cross-role leaks')
   await expect(page.getByTestId('eval-table').locator('tbody tr')).toHaveCount(40)
+
+  const csvDownload = page.waitForEvent('download')
+  await page.getByTestId('export-eval-csv').click()
+  const csv = await csvDownload
+  expect(csv.suggestedFilename()).toMatch(/^evaluation-run-\d+\.csv$/)
+  const csvText = readFileSync(await csv.path(), 'utf8').trim().split('\n')
+  expect(csvText[0]).toBe('id,category,user,answerable,abstained,abstain_reason,correct_decision,recall_hit,citation_correct,fact_hit,leak,coverage,retrieval_mode,latency_ms')
+  expect(csvText).toHaveLength(41)
+
+  const jsonDownload = page.waitForEvent('download')
+  await page.getByTestId('export-eval-json').click()
+  const json = await jsonDownload
+  expect(json.suggestedFilename()).toBe('evaluation-report.json')
+  const report = JSON.parse(readFileSync(await json.path(), 'utf8'))
+  expect(report.questions).toHaveLength(40)
+  expect(report.headline_metrics.leaks).toBe(0)
+  expect(report.latency_breakdown_ms.overall.count).toBe(40)
 })
 
 test('non-admin users do not see admin pages', async ({ page }) => {

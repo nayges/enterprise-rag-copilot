@@ -12,6 +12,7 @@ export default function EvaluationPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exported, setExported] = useState<string | null>(null)
   useEffect(() => {
     api.latestEval().then(setRun).catch((e) => { if (!(e instanceof ApiError && e.status === 404)) setError(e.message) }).finally(() => setLoading(false))
   }, [])
@@ -19,12 +20,21 @@ export default function EvaluationPage() {
     setBusy(true); setError(null)
     try { setRun(await api.runEval()) } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
   }
+  const exportReport = async (format: 'json' | 'csv') => {
+    setError(null); setExported(null)
+    try { setExported(await api.downloadEvalReport(format)) } catch (e) { setError((e as Error).message) }
+  }
   if (!user?.role.is_admin) return <ErrorBox error="Evaluation is available to the admin role only." />
   const m = (run?.metrics ?? {}) as Record<string, number | string | null>
   return (
     <div>
       <PageTitle title="Evaluation" subtitle="Runs the 40-question synthetic test set (answerable, unanswerable, cross-role and injection probes) through the live retrieval and answer pipeline. Results are measured, not estimated." />
-      <button className="btn-primary" onClick={start} disabled={busy} data-testid="run-eval">{busy ? 'Running…' : 'Run evaluation now'}</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn-primary" onClick={start} disabled={busy} data-testid="run-eval">{busy ? 'Running…' : 'Run evaluation now'}</button>
+        <button className="btn-secondary" onClick={() => exportReport('json')} disabled={!run || busy} data-testid="export-eval-json" title="Benchmark summary: headline metrics, latency breakdown, per-category results and failures">Export benchmark report (JSON)</button>
+        <button className="btn-secondary" onClick={() => exportReport('csv')} disabled={!run || busy} data-testid="export-eval-csv" title="One row per evaluation question">Export questions (CSV)</button>
+        {exported && <span className="text-xs text-slate-500" data-testid="export-status">Downloaded {exported}</span>}
+      </div>
       {error && <div className="mt-3"><ErrorBox error={error} /></div>}
       {loading ? <div className="mt-4"><Spinner /></div> : !run ? <div className="mt-4"><Empty>No evaluation stored yet.</Empty></div> : (
         <>

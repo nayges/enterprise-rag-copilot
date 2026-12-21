@@ -50,4 +50,23 @@ export const api = {
   usage: () => request<Usage>('/api/admin/usage'),
   runEval: () => request<EvalRun>('/api/admin/evaluations', { method: 'POST' }),
   latestEval: () => request<EvalRun>('/api/admin/evaluations/latest'),
+  /** Download the latest evaluation run as a JSON benchmark report or a per-question CSV (admin only). */
+  downloadEvalReport: async (format: 'json' | 'csv') => {
+    const res = await fetch(format === 'csv' ? '/api/admin/evaluations/report.csv' : '/api/admin/evaluations/report', {
+      headers: { 'X-Demo-User': getDemoUser() },
+    })
+    if (!res.ok) throw new ApiError(res.status, res.status === 404 ? 'No evaluation has been run yet' : 'Could not export the evaluation report')
+    const blob = await res.blob()
+    const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')
+    const name = match?.[1] ?? (format === 'csv' ? 'evaluation-report.csv' : 'evaluation-report.json')
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    return name
+  },
 }
